@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Examiner</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2> WELCOME </h2></div>
+    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+    <div class = "dashboard-form">
+        <form>
+        <h3 class = 'center'>Admin Dashboard</h3>
+        <div >
+            <table class = 'center' name ="Examiner" style = "margin-left :auto; margin-right:auto;">
+            <caption><b> Examiner </b></caption>
+            <tr><td>Name : </td><td><input type = "text" name ="name"></td></tr>
+            <tr><td>Contact Details : </td><td><input type = "number" name ="contact"></td></tr>
+            <tr><td>Department : </td><td><input type = "text" name ="department"></td></tr>
+            <tr><td><label>Status:</label></td>
+            <td><input type="radio" id = "approve" name = "status" value = "Approved" checked>
+            <label for = "approve">Approve</label>
+            <input type="radio" id = "reject" name = "status" value = "Rejected" checked>
+            <label for = "approve">Reject</label></td></tr>
+        </table></div>
+        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+
+
+        
+        </form>
+        <br><br>
+        <div class = "center">Copyright Reserved to ABC,2026</div> 
+    </div>
+         
+</div>
+
+</body>
+</html> 
