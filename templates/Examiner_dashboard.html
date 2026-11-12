@@ -9,32 +9,67 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
+    
+    <!-- Simple Navigation Links -->
+    <div>
+        <a href="/examiner_dashboard" class="btn-link">Home</a>
+        <a href="/examiner_availability" class="btn-link">Availability</a>
+        <a href="/login" class="btn-link btn-danger">Logout</a>
+    </div>
+
     <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"></div>
+    
     <div class = "dashboard-form">
         <form>
         <h3 class = 'center'>Examiner Dashboard</h3>
+        
+        <!-- Table 1: Assigned Exams -->
         <table class = 'center' name ="Course" border ="1">
             <caption> Assigned Exam </caption>
             <tr><th>ID </th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+            {% for e in exams %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxxxxxx</td><td>xxxxxx </td><td> <input type="button" value="Edit"> <input type="button" value="Delete"></td>
+                <td>{{ e.id }}</td>
+                <td>{{ e.course_id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.exam_type }}</td>
+                <td>{{ e.duration }}</td>
+                <td>{{ e.max_marks }}</td>
+                <td>
+                    <a href="/examiner_availability?exam_id={{ e.id }}" class="btn-link btn-done">Set Slots</a>
+                </td>
             </tr>
+            {% else %}
+            <tr><td colspan="7">No exams found.</td></tr>
+            {% endfor %}
         </table>
 
+        <br>
+
+        <!-- Table 2: Booked Slots (Students to Evaluate) -->
         <table class = 'center' name ="Booked Slot" border = "1">
             <caption> Examination </caption>
-             <tr><th>ID </th><th>Slot ID</th><th>Student ID</th><th>Booking Date</th><th>Status</th><th>Action</th></tr>
+            <tr><th>ID </th><th>Slot ID</th><th>Student ID</th><th>Booking Date</th><th>Status</th><th>Action</th></tr>
+            {% for b in bookings %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td> <input type="button" value="Edit"> <input type="button" value="Delete"><input type = "button" value = "Rubrics" onclick = "window.location.href = 'Examiner_rubrics.html';"></td>
-                
+                <td>{{ b.id }}</td>
+                <td>{{ b.slot_id }}</td>
+                <td>{{ b.student_id }}</td>
+                <td>{{ b.booking_date }}</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    <a href="/examiner_exam?booking_id={{ b.id }}" class="btn-link btn-done">Evaluate</a>
+                    <a href="/examiner_rubrics?booking_id={{ b.id }}" class="btn-link">Rubrics</a>
+                </td>
             </tr>
+            {% else %}
+            <tr><td colspan="6">No student bookings found.</td></tr>
+            {% endfor %}
         </table>
 
-         
         </form>
     </div>
     <div class = "center">Copyright Reserved to ABC,2026</div>
-        
 </div> 
 </body>
-</html> 
+</html>

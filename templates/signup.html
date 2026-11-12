@@ -10,24 +10,27 @@
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
     <div class = "input-form">
-        <form>
+        <form action = "/register" method = "POST" autocomplete = "off">
         <h3 class = 'center'>Register to new User</h3>
         <table class = 'center'>
         <tr><td><label>Email Id: </label></td><td><input type = "email" name = "emailid"></td></tr>
         <tr><td><label>Password: </label></td><td><input type = "password" name = "pwd"></td></tr>
         <tr><td><label>Full name: </label></td><td><input type = "text" name = "fname"></td></tr>
+        <tr><td><label>Phone no. : </label></td><td><input type = "number" name = "phno"></td></tr>
+        <tr><td><label>Department: </label></td><td><input type="text" name="dept" required></td></tr>
         <tr><td><label>User Type </label></td>
             <td>
-                <select name = "utype">
-                    <option value = "None" disabled selected>Select User Type</option>
-                    <option value = "Examiner">Examiner</option>
-                    <option value = "Student">Student</option>
+                <select name = "utype" required>
+                    <option value = "" disabled selected>Select User Type</option>
+                    <option value = "e">Examiner</option>
+                    <option value = "s">Student</option>
                 </select>    
                 </td>
         </tr>
-        <tr><td><input type = "submit" value = "Sign Up"></td><td><a href ="login.html">Existing User?</a></td></tr>
+        <tr><td><input type = "submit" value = "Sign Up"></td><td><a href ="/login">Existing User?</a></td></tr>
         
         </table>
+        <h6 class="center" style="color: red;">{{ err_msg }}</h6>
         </form>
     </div>
 </div> 

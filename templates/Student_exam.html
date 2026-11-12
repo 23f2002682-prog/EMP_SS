@@ -9,9 +9,9 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'Student_dashboard.html';"></div>
+    <div style = "text-align:right;"> <a href="/student_dashboard" class="btn-link">Back</a></div>
     <div class = "dashboard-form">
-        <form>
+        <form action="/student_exams" method="POST">
         <h3 class = 'center'>Student Dashboard</h3>
         <div >
             <table class = 'center' name ="Registered Students" style = "margin-left :0; margin-right:auto;">
@@ -27,10 +27,22 @@
                 <th>Course </th>
                 <th>Examination Duration </th>
                 <th>Action</th>
+           {% for e in exams %}
+            <tr>
+                <td>{{ e.id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.course_id }}</td>
+                <td>{{ e.duration }}</td>
+                <td><a href="/student_dashboard" class="btn-link">View</a></td>
             </tr>
-            <tr><td>xx</td><td>xxx</td><td>xxx</td><td>xxxxxx</td><td><input type = "button" value = "View"></td></tr>
+            {% else %}
+            <tr><td colspan="5">No examinations found.</td></tr>
+            {% endfor %}
         </table>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+        <div style="text-align: center; margin-top: 10px;">
+            <a href="/student_dashboard" class="btn-link btn-done">Update</a>
+            <a href="/student_dashboard" class="btn-link btn-danger">Cancel</a>
+        </div>
 
         </form>
         <br><br>

@@ -6,19 +6,21 @@
     <link rel = "stylesheet" href ="/static/main.css">
     <title>Rubrics</title>
 </head>
-<body><div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'Examiner_dashboard.html';"></div>
+<body><div style = "text-align:right;"> <a href="/examiner_dashboard" class="btn-link">Back</a></div>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
     
     <div class = "dashboard-form">
-        <form>
+        <form action="/save_evaluation" method="POST">
         <h3 class = 'center'>Examiner Dashboard</h3>
-        <div >
+        <input type="hidden" name="booking_id" value="{{ booking.id if booking else '' }}">
+        
+        <div>
             <table class = 'center' name ="Rubrics" style = "margin-left :0; margin-right:auto;">
             <caption class = 'center'><b> Rubrics </b></caption>
-            <tr><td>Slot ID : </td><td><input type = "text" name = "slot_id"></td></tr>
-            <tr><td>Student ID : </td><td><input type = "number" name ="student_id"></td></tr>
-            <tr><td>Examination Date : </td><td><input type = "date" name ="examination_date"></td></tr>
+            <tr><td>Slot ID : </td><td><input type = "text" name = "slot_id" value="{{ booking.slot_id if booking else '' }}"></td></tr>
+            <tr><td>Student ID : </td><td><input type = "number" name ="student_id" value="{{ booking.student_id if booking else '' }}"></td></tr>
+            <tr><td>Examination Date : </td><td><input type = "date" name ="examination_date" value="{{ booking.booking_date if booking else '' }}"></td></tr>
         </table></div>
 
         <table class = 'center' name ="Criteria" border = "1">
@@ -29,9 +31,21 @@
                 <th>Awarded marks</th>
                 <th>Action </th>
             </tr>
-            <tr><td>xx</td><td>xxx</td><td>xxx</td><td><input type = "button" value = "submit"></td></tr>
+            {% for r in rubrics %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ r.criteria_name }}</td>
+                <td>{{ r.max_marks }}</td>
+                <td><input type="number" name="marks" min="0" max="{{ r.max_marks }}" required></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No rubrics found for this exam.</td></tr>
+            {% endfor %}
         </table>
-        <div style="text-align: center;"><input type = "button" value = "Submit" onclick = "window.location.href = 'Examiner_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'Examiner_dashboard.html';"></div>
+        <div style="text-align: center; margin-top: 10px;">
+            <input type = "submit" value = "Submit"> 
+            <a href="/examiner_dashboard" class="btn-link btn-danger">Cancel</a>
+        </div>
 
         </form>
         <br><br>

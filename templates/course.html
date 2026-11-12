@@ -9,23 +9,38 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+    <div style="text-align:right;">
+        <a href="/admin" class="btn-link">Back</a>
+    </div>
     <div class = "dashboard-form">
-        <form>
+        <form action="/save_course" method="POST">
         <h3 class = 'center'>Admin Dashboard</h3>
         <div >
             <table class = 'center' name ="Course" style = "margin-left :auto; margin-right:auto;">
             <caption><b> Course </b></caption>
-            <tr><td>Enter Course Code : </td><td><input type = "text" name = "Course_code"></td></tr>
-            <tr><td>Name : </td><td><input type = "text" name ="name"></td></tr>
-            <tr><td>Description : </td><td><input type = "text" name ="description"></td></tr>
+                    <tr>
+                        <td>Enter Course Code : </td>
+                        <td><input type="text" name="Course_code" value="{{ course.course_code if course else '' }}" required></td>
+                    </tr>
+                    <tr>
+                        <td>Name : </td>
+                        <td><input type="text" name="name" value="{{ course.course_name if course else '' }}" required></td>
+                    </tr>
+                    <tr>
+                        <td>Description : </td>
+                        <td><input type="text" name="description" value="{{ course.description if course else '' }}"></td>
+                    </tr>
+                    <tr>
             <tr><td><label>Status:</label></td>
             <td><input type="radio" id = "approve" name = "status" value = "Approved" checked>
             <label for = "approve">Approve</label>
             <input type="radio" id = "reject" name = "status" value = "Rejected" checked>
             <label for = "approve">Reject</label></td></tr>
         </table></div>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+        <div style="text-align: center; margin-top: 10px;">
+                <input type="submit" value="{{ 'Update' if course else 'Save Course' }}" class="btn-link btn-done" style="border: none;">
+                <a href="/admin" class="btn-link btn-danger">Cancel</a>
+            </div>
 
 
         

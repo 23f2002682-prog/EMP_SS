@@ -9,38 +9,69 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div> <input type = "button" value = "Home" onclick = "window.location.href = 'Student_dashboard.html';">
-        <input type = "button" value = "Exams" onclick = "window.location.href = 'Student_exam.html';">
-        <input type = "button" value = "Slots" onclick = "window.location.href = 'Student_slot.html';">
-        <input type = "button" value = "History" onclick = "window.location.href = 'history.html';">
-        </div>
-    <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"><input type = "button" value = "Profile" onclick = "window.location.href = 'Profile.html';">
+    <div>
+        <a href="/student_dashboard" class="btn-link">Home</a>
+        <a href="/student_exams" class="btn-link">Exams</a>
+        <a href="/student_slots" class="btn-link">Slots</a>
+        <a href="/student_history" class="btn-link">History</a>
+        <a href="/login" class="btn-link btn-danger">Logout</a>
+    </div>
+    <div style = "text-align:right;">
+        <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search">
+        <a href="/student_profile" class="btn-link">Profile</a>
     </div>
     <div class = "dashboard-form">
         <form>
         <h3 class = 'center'>Student Dashboard</h3>
+        
+        <!-- Table 1: Available Slots -->
         <table class = 'center' name ="Slot" border ="1">
             <caption> Available Slots </caption>
             <tr><th>ID </th><th>Exam ID</th><th>Date</th><th>Start Time </th><th>End Time</th><th>Max Seats</th><th>Available</th><th>Status</th><th>Action</th></tr>
+            {% for s in slots %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxxxxx</td><td>xxxxx</td><td>xxxxxxx</td><td>xxxxxx </td><td> <input type="button" value="Book"> <input type="button" value="Cancel"></td>
+                <td>{{ s.id }}</td>
+                <td>{{ s.exam_id }}</td>
+                <td>{{ s.slot_date }}</td>
+                <td>{{ s.start_time }}</td>
+                <td>{{ s.end_time }}</td>
+                <td>{{ s.max_capacity }}</td>
+                <td>{{ s.available_seats }}</td>
+                <td>{{ s.status }}</td>
+                <td>
+                    <a href="/book_slot?slot_id={{ s.id }}" class="btn-link btn-done">Book</a>
+                    <a href="/cancel_slot?slot_id={{ s.id }}" class="btn-link btn-danger">Cancel</a>
+                </td>
             </tr>
+            {% else %}
+            <tr><td colspan="9">No slots available.</td></tr>
+            {% endfor %}
         </table>
 
+        <br>
+
+        <!-- Table 2: Upcoming Examination -->
         <table class = 'center' name ="upcoming exam" border = "1">
             <caption> Upcoming Examination </caption>
-             <tr><th>ID </th><th>Course ID</th><th>Exam ID</th><th>Date</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+            <tr><th>ID </th><th>Course ID</th><th>Exam Name</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+            {% for e in exams %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td>xxxx</td><td> <input type = "button" value = "View" onclick = "window.location.href = 'Examiner_rubrics.html';"></td>
-                
+                <td>{{ e.id }}</td>
+                <td>{{ e.course_id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.exam_type }}</td>
+                <td>{{ e.duration }}</td>
+                <td>{{ e.max_marks }}</td>
+                <td><a href="/student_slots?exam_id={{ e.id }}" class="btn-link">View</a></td>
             </tr>
+            {% else %}
+            <tr><td colspan="7">No upcoming examinations.</td></tr>
+            {% endfor %}
         </table>
 
-         
         </form>
     </div>
     <div class = "center">Copyright Reserved to ABC,2026</div>
-        
 </div> 
 </body>
-</html> 
+</html>

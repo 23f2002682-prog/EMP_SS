@@ -9,21 +9,25 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'Student_dashboard.html';"></div>
+    <div style = "text-align:right;"> <a href="/student_dashboard" class="btn-link">Back</a></div>
     <div class = "dashboard-form">
-        <form>
+        <form action="/update_profile" method="POST">
         <h3 class = 'center'>Student Dashboard</h3>
         <div >
             <table class = 'center' name ="Profile" style = "margin-left :auto; margin-right:auto;">
             <caption><b> Profile </b></caption>
-            <tr><td>Student ID : </td><td><input type = "text" name = "Student_ID"></td></tr>
-            <tr><td>Name : </td><td><input type = "text" name ="name"></td></tr>
-            <tr><td>Email ID</td><td><input type = "email" name ="email_id"></td></tr>
-            <tr><td>Department : </td><td><input type = "text" name ="department"></td></tr>
-            <tr><td>Phone no. : </td><td><input type = "number" name ="phone_no"></td></tr>
-            
+            <tr><td>Student ID : </td><td><input type = "text" name = "Student_ID" value="{{ user.id if user else '' }}" readonly></td></tr>
+            <tr><td>Name : </td><td><input type = "text" name ="name" value="{{ user.name if user else '' }}"></td></tr>
+            <tr><td>Email ID : </td><td><input type = "email" name ="email_id" value="{{ user.email if user else '' }}" readonly></td></tr>
+            <tr><td>Department : </td><td><input type = "text" name ="department" value="{{ user.department if user else '' }}"></td></tr>
+            <tr><td>Phone no. : </td><td><input type = "number" name ="phone_no" value="{{ user.phone_no if user else '' }}"></td></tr>
         </table></div>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+            
+        
+        <div style="text-align: center; margin-top: 10px;">
+            <input type = "submit" value = "Update"> 
+            <a href="/student_dashboard" class="btn-link btn-danger">Cancel</a>
+        </div>
 
 
         

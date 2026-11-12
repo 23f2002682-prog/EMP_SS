@@ -9,23 +9,27 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+    <div style = "text-align:right;"> <a href="/admin" class="btn-link">Back</a></div>
     <div class = "dashboard-form">
-        <form>
+        <form action="/update_examiner" method="POST">
         <h3 class = 'center'>Admin Dashboard</h3>
-        <div >
+        <input type="hidden" name="examiner_id" value="{{ examiner.id if examiner else '' }}">
+        <div>
             <table class = 'center' name ="Examiner" style = "margin-left :auto; margin-right:auto;">
             <caption><b> Examiner </b></caption>
-            <tr><td>Name : </td><td><input type = "text" name ="name"></td></tr>
-            <tr><td>Contact Details : </td><td><input type = "number" name ="contact"></td></tr>
-            <tr><td>Department : </td><td><input type = "text" name ="department"></td></tr>
+            <tr><td>Name : </td><td><input type = "text" name ="name" value="{{ examiner.user.email if examiner else '' }}" readonly></td></tr>
+            <tr><td>Contact Details : </td><td><input type = "number" name ="contact" value="{{ examiner.contact_no if examiner else '' }}"></td></tr>
+            <tr><td>Department : </td><td><input type = "text" name ="department" value="{{ examiner.department if examiner else '' }}"></td></tr>
             <tr><td><label>Status:</label></td>
             <td><input type="radio" id = "approve" name = "status" value = "Approved" checked>
             <label for = "approve">Approve</label>
             <input type="radio" id = "reject" name = "status" value = "Rejected" checked>
             <label for = "approve">Reject</label></td></tr>
         </table></div>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+        <div style="text-align: center;">
+            <input type = "submit" value = "Update"> 
+            <a href="/admin" class="btn-link btn-danger">Cancel</a>
+        </div>
 
 
         

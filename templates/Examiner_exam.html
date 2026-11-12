@@ -9,14 +9,15 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'Examiner_dashboard.html';"></div>
+    <div style = "text-align:right;"> <a href="/examiner_dashboard" class="btn-link">Back</a></div>
     <div class = "dashboard-form">
-        <form>
+        <form action="/examiner_exam" method="POST">
         <h3 class = 'center'>Examiner Dashboard</h3>
         <div >
             <table class = 'center' name ="Registered Students" style = "margin-left :0; margin-right:auto;">
             <caption><b> Assigned Examinations </b></caption>
-            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "examiner_name"></td></tr>
+            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "exam_id"></td>
+            <td><input type = "submit" value = "Search"></td></tr>
         </table></div>
 
         <table class = 'center' name ="Exam" border = "1">
@@ -28,9 +29,22 @@
                 <th>Examination Duration </th>
                 <th>Action</th>
             </tr>
-            <tr><td>xx</td><td>xxx</td><td>xxx</td><td>xxxxx</td><td><input type = "button" value = "View"></td></tr>
+            {% for e in exams %}
+            <tr>
+                <td>{{ e.id }}</td>
+                <td>{{ e.title }}</td>
+                <td>{{ e.course_id }}</td>
+                <td>{{ e.duration }}</td>
+                <td><a href="/examiner_rubrics?exam_id={{ e.id }}" class="btn-link">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No examinations found.</td></tr>
+            {% endfor %}
         </table>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+        <div style="text-align: center; margin-top: 10px;">
+            <a href="/examiner_dashboard" class="btn-link btn-done">Update</a>
+            <a href="/examiner_dashboard" class="btn-link btn-danger">Cancel</a>
+        </div>
 
         </form>
         <br><br>

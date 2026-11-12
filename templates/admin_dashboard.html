@@ -9,38 +9,83 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div> <input type = "button" value = "Home" onclick = "window.location.href = 'Admin_dashboard.html';">
-        <input type = "button" value = "Courses" onclick = "window.location.href = 'course.html';">
-        <input type = "button" value = "Examination" onclick = "window.location.href = 'Examination.html';">
-        <input type = "button" value = "Examiner" onclick = "window.location.href = 'Examiner.html';">
-        <input type = "button" value = "Students" onclick = "window.location.href = 'exam_history.html';"></div>
+    <div>
+        <a href="/admin" class="btn-link">Home</a>
+        <a href="/courses" class="btn-link">Courses</a>
+        <a href="/examinations" class="btn-link">Examination</a>
+        <a href="/examiners" class="btn-link">Examiner</a>
+        <a href="/students" class="btn-link">Students</a>
+        <a href="/login" class="btn-link btn-danger">Logout</a>
+    </div>
     <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"></div>
     <div class = "dashboard-form">
         <form>
         <h3 class = 'center'>Admin Dashboard</h3>
         <table class = 'center' name ="Course" border ="1">
             <caption> Registerd Course </caption>
+
             <tr><th>ID </th><th>Course Code</th><th>Name</th><th>Description</th><th>Status</th><th>Action</th></tr>
+            {% for c in courses %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxxxxxx</td><td> <input type="button" value="Edit"> <input type="button" value="Delete"></td>
+                <td>{{ c.id }}</td>
+                <td>{{ c.course_code }}</td>
+                <td>{{ c.course_name }}</td>
+                <td>{{ c.description }}</td>
+                <td>{{ c.status }}</td>
+                
+            <td>
+                <a href="#" class="btn-link btn-done">Edit</a>
+                <a href="#" class="btn-link btn-danger">Delete</a></td>
             </tr>
+            {% else %}
+            <tr><td colspan="6">No courses registered yet.</td></tr>
+            {% endfor %}
         </table>
 
         <table class = 'center' name ="Examination" border = "1">
             <caption> Examination </caption>
              <tr><th>ID </th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+            {% for ex in exams %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td>xxxxxxx</td><td> <input type="button" value="Edit"> <input type="button" value="Delete"><input type = "button" value ="Rubrics"></td>
+                <td>{{ ex.id }}</td>
+                <td>{{ ex.course_id }}</td>
+                <td>{{ ex.title }}</td>
+                <td>{{ ex.exam_type }}</td>
+                <td>{{ ex.duration }}</td>
+                <td>{{ ex.max_marks }}</td>
+                <td>
+                    <a href="/edit_exam?id={{ ex.id }}" class="btn-link btn-done">Edit</a>
+                    <a href="/delete_exam?id={{ ex.id }}" class="btn-link btn-danger">Delete</a>
+                    <a href="/rubrics?exam_id={{ ex.id }}" class="btn-link">Rubrics</a>
+                </td>
             </tr>
+            {% else %}
+            <tr><td colspan="7">No examinations scheduled yet.</td></tr>
+            {% endfor %}
         </table>
 
          <table class = 'center' name ="Examiner" border = "1">
             <caption> Examiner </caption>
              <tr><th>ID </th><th>Name</th><th>Contact Details</th><th>Department</th><th>Status</th><th>Action</th></tr>
+            {% for e in examiners %}
             <tr>
-                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxxxxxx</td><td> <input type="button" value="View"> <input type="button" value="Approve"></td>
+                <td>{{ e.id }}</td>
+                <td>{{ e.user.email }}</td>
+                <td>{{ e.contact_no }}</td>
+                <td>{{ e.department }}</td>
+                <td>{{ e.status }}</td>
+                <td>
+                    <a href="/edit_examiner?id={{ e.id }}" class="btn-link">Edit</a>
+                    {% if e.status == 'approved' %}
+                    <a href="#" class="btn-link disabled">Approved</a>
+                    {% else %}
+                    <a href="/approve_examiner?id={{ e.id }}" class="btn-link btn-done">Approve</a>
+                    {% endif %}
+                </td>
             </tr>
-        
+            {% else %}
+            <tr><td colspan="6">No examiners registered yet.</td></tr>
+            {% endfor %}
         </table>
         </form>
     </div>

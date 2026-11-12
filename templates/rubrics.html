@@ -9,19 +9,23 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
-    <div style = "text-align:right;"> <input type = "button" value = "Back" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+    <div style = "text-align:right;"> <a href="/admin" class="btn-link">Back</a></div>
     <div class = "dashboard-form">
-        <form>
+    
+        <form action="/save_rubric" method="POST">
         <h3 class = 'center'>Admin Dashboard</h3>
         <div >
             <table class = 'center' name ="Rubrics" style = "margin-left :auto; margin-right:auto;">
             <caption><b> Rubrics </b></caption>
-            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "exam_id"></td></tr>
+            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "exam_id" value="{{ exam_id }}" readonly>></td></tr>
             <tr><td>Criteria Name : </td><td><input type = "text" name ="criteria_name"></td></tr>
             <tr><td>Max Numbers : </td><td><input type = "number" name = "max_number"></td></tr>
             <tr><td>Description : </td><td><input type = "text" name ="description"></td></tr>
         </table></div>
-        <div style="text-align: center;"><input type = "button" value = "Update" onclick = "window.location.href = 'admin_dashboard.html';"> <input type = "button" value = "Cancel" onclick = "window.location.href = 'admin_dashboard.html';"></div>
+        <div style="text-align: center;">
+            <input type = "submit" value = "Update" class="btn-link btn-done" style="border: none;">
+            <a href="/admin" class="btn-link btn-danger">Cancel</a>
+        </div>
 
 
         
