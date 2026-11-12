@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Student_Dashboard</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2> WELCOME </h2></div>
+    <div> <input type = "button" value = "Home" onclick = "window.location.href = 'Student_dashboard.html';">
+        <input type = "button" value = "Exams" onclick = "window.location.href = 'Student_exam.html';">
+        <input type = "button" value = "Slots" onclick = "window.location.href = 'Student_slot.html';">
+        <input type = "button" value = "History" onclick = "window.location.href = 'history.html';">
+        </div>
+    <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"><input type = "button" value = "Profile" onclick = "window.location.href = 'Profile.html';">
+    </div>
+    <div class = "dashboard-form">
+        <form>
+        <h3 class = 'center'>Student Dashboard</h3>
+        <table class = 'center' name ="Slot" border ="1">
+            <caption> Available Slots </caption>
+            <tr><th>ID </th><th>Exam ID</th><th>Date</th><th>Start Time </th><th>End Time</th><th>Max Seats</th><th>Available</th><th>Status</th><th>Action</th></tr>
+            <tr>
+                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxxxxx</td><td>xxxxx</td><td>xxxxxxx</td><td>xxxxxx </td><td> <input type="button" value="Book"> <input type="button" value="Cancel"></td>
+            </tr>
+        </table>
+
+        <table class = 'center' name ="upcoming exam" border = "1">
+            <caption> Upcoming Examination </caption>
+             <tr><th>ID </th><th>Course ID</th><th>Exam ID</th><th>Date</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+            <tr>
+                <td>xx</td><td>xxxxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td>xxx</td><td>xxxx</td><td> <input type = "button" value = "View" onclick = "window.location.href = 'Examiner_rubrics.html';"></td>
+                
+            </tr>
+        </table>
+
+         
+        </form>
+    </div>
+    <div class = "center">Copyright Reserved to ABC,2026</div>
+        
+</div> 
+</body>
+</html> 
