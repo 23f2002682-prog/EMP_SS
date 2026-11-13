@@ -17,56 +17,68 @@
         <a href="/login" class="btn-link btn-danger">Logout</a>
     </div>
 
-    <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"></div>
-    
     <div class = "dashboard-form">
         <form>
         <h3 class = 'center'>Examiner Dashboard</h3>
         
         <!-- Table 1: Assigned Exams -->
-        <table class = 'center' name ="Course" border ="1">
-            <caption> Assigned Exam </caption>
-            <tr><th>ID </th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
-            {% for e in exams %}
-            <tr>
-                <td>{{ e.id }}</td>
-                <td>{{ e.course_id }}</td>
-                <td>{{ e.title }}</td>
-                <td>{{ e.exam_type }}</td>
-                <td>{{ e.duration }}</td>
-                <td>{{ e.max_marks }}</td>
-                <td>
-                    <a href="/examiner_availability?exam_id={{ e.id }}" class="btn-link btn-done">Set Slots</a>
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="7">No exams found.</td></tr>
-            {% endfor %}
-        </table>
+        <table class="center" border="1" style="margin-left:auto; margin-right:auto;">
+    <caption><b> Assigned Exams </b></caption>
+    <tr>
+        <th>Slot ID</th>
+        <th>Exam ID</th>
+        <th>Examiner ID</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+    {% for s in assigned_slots %}
+    <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.exam_id }}</td>
+        <td>{{ s.examiner_id }}</td>
+        <td>{{ s.status }}</td>
+        <td>
+            <a href="/examiner_rubrics?exam_id={{ s.exam_id }}" class="btn-link btn-done">View Rubrics</a>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="5">No exams assigned yet.</td>
+    </tr>
+    {% endfor %}
+</table>
 
         <br>
 
-        <!-- Table 2: Booked Slots (Students to Evaluate) -->
-        <table class = 'center' name ="Booked Slot" border = "1">
-            <caption> Examination </caption>
-            <tr><th>ID </th><th>Slot ID</th><th>Student ID</th><th>Booking Date</th><th>Status</th><th>Action</th></tr>
-            {% for b in bookings %}
-            <tr>
-                <td>{{ b.id }}</td>
-                <td>{{ b.slot_id }}</td>
-                <td>{{ b.student_id }}</td>
-                <td>{{ b.booking_date }}</td>
-                <td>{{ b.status }}</td>
-                <td>
-                    <a href="/examiner_exam?booking_id={{ b.id }}" class="btn-link btn-done">Evaluate</a>
-                    <a href="/examiner_rubrics?booking_id={{ b.id }}" class="btn-link">Rubrics</a>
-                </td>
-            </tr>
-            {% else %}
-            <tr><td colspan="6">No student bookings found.</td></tr>
-            {% endfor %}
-        </table>
-
+        <br>
+<table class="center" border="1" style="margin-left:auto; margin-right:auto;">
+    <caption><b> Examinations </b></caption>
+    <tr>
+        <th>Exam ID</th>
+        <th>Title</th>
+        <th>Course</th>
+        <th>Max Marks</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+    {% for e in exams %}
+    <tr>
+        <td>{{ e.id }}</td>
+        <td>{{ e.title }}</td>
+        <td>{{ e.course.course_code if e.course else e.course_id }}</td>
+        <td>{{ e.max_marks }}</td>
+        <td>{{ e.status }}</td>
+        <td>
+            <a href="/examiner_availability?exam_id={{ e.id }}" class="btn-link">Select Slot</a>
+            <a href="/examiner_exam?exam_id={{ e.id }}" class="btn-link btn-done">Details</a>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="6">No examinations available.</td>
+    </tr>
+    {% endfor %}
+</table>
         </form>
     </div>
     <div class = "center">Copyright Reserved to ABC,2026</div>

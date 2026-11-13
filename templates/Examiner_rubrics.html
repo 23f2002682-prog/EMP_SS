@@ -34,16 +34,12 @@
             {% for r in rubrics %}
             <tr>
                 <td>{{ loop.index }}</td>
-                <td>{{ r.criteria_name }}</td>
+                <td>{{ r.criteria }}</td>
                 <td>{{ r.max_marks }}</td>
-                <td><input type="number" name="marks" min="0" max="{{ r.max_marks }}" required></td>
-            </tr>
-            {% else %}
-            <tr><td colspan="4">No rubrics found for this exam.</td></tr>
-            {% endfor %}
+                <td><input type="number" name="marks" max="{{ r.max_marks }}" min="0" required></td></tr>{% endfor %}
         </table>
         <div style="text-align: center; margin-top: 10px;">
-            <input type = "submit" value = "Submit"> 
+            <input type="submit" value="Submit" class="btn-link btn-done" style="border: none;"> 
             <a href="/examiner_dashboard" class="btn-link btn-danger">Cancel</a>
         </div>
 

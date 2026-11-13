@@ -2,39 +2,54 @@ from flask import current_app as app
 from flask import render_template, request, redirect, url_for,session
 from model import *
 
+from datetime import datetime
+
+from flask import Flask, render_template, request, redirect, url_for, session
+
+app.secret_key = "emp_secret_key"
 # Define all routes here 
+
+@app.route("/")
+def home():
+    return redirect(url_for("signin"))
+
+
 # Login route
-@app.route("/login", methods=["GET", "POST"])
+@app.route("/login/", methods=['GET', 'POST'])
 def signin():
     if request.method == 'POST':
-        uname = request.form.get('emailid')  # data from end form 
+        uname = request.form.get('emailid')
         pwd = request.form.get('pwd')
 
         user = db.session.query(User_Credentials).filter(
             User_Credentials.email == uname,
             User_Credentials.password == pwd
         ).first()
-        
-        if user and user.role == 'a':
-            return redirect(url_for("admin_dashboard"))
-        elif user and user.role == 'e':
-            return render_template("examiner_dashboard.html")
-        elif user and user.role == 's':
-            return render_template("student_dashboard.html")
+
+        if user:
+            session['user_id'] = user.id
+            session['role'] = user.role
+
+            if user.role == 'a':
+                return redirect(url_for("admin_dashboard"))
+            elif user.role == 'e':
+                return redirect(url_for("examiner_dashboard"))
+            elif user.role == 's':
+                return redirect(url_for("student_dashboard"))
         else:
             return redirect(url_for("signup"))
 
-    return render_template("login.html") 
+    return render_template("login.html")
 
 
-# Registration 
+# Registration route
 @app.route("/register", methods=['GET', 'POST'])
 def signup():
     if request.method == 'POST':
         uname = request.form.get('emailid')
         pwd = request.form.get('pwd')
         phno = request.form.get('phno')
-        dept = request.form.get('dept')      # Added: capture department
+        dept = request.form.get('dept')
         role = request.form.get('utype')
 
         user = db.session.query(User_Credentials).filter(
@@ -47,7 +62,7 @@ def signup():
             new_user = User_Credentials(email=uname, password=pwd, role=role)
             db.session.add(new_user)
             db.session.commit()
-            
+
             # Role specific profile creation with department
             if role == 's':
                 student = Student_Profile(
@@ -62,10 +77,10 @@ def signup():
                     department=dept
                 )
                 db.session.add(examiner)
-                
+
             db.session.commit()
-            return render_template("login.html")
-            
+            return redirect(url_for("signin"))
+
     return render_template("signup.html")
 
 # Helper functions to fetch all records
@@ -84,12 +99,14 @@ def get_all_examiners():
 def admin_dashboard():
     courses = get_all_courses()
     exams = get_all_exams()
+    students = db.session.query(Student_Profile).all()
     examiners = get_all_examiners()
     return render_template(
         "admin_dashboard.html",
         courses=courses,
         exams=exams,
-        examiners=examiners
+        examiners=examiners,
+        students=students
     )
 
 @app.route("/approve_examiner")
@@ -109,33 +126,37 @@ def approve_examiner():
 @app.route("/courses")
 def add_course_page():
     return render_template("course.html", course=None)
-
-
-#edit button
+#EDIT
 @app.route("/edit_course")
 def edit_course():
-    course_id = request.args.get('id')
-    course = db.session.query(Course).filter(Course.id == course_id).first()
+    course_id = request.args.get('course_id')
+    course = db.session.query(Course).filter(Course.id == int(course_id)).first()
     return render_template("course.html", course=course)
 
-
-#save or update course
+#SAVE
 @app.route("/save_course", methods=['POST'])
 def save_course():
     course_id = request.form.get('course_id')
-    code = request.form.get('Course_code')
-    name = request.form.get('name')
+    code = request.form.get('course_code')
+    name = request.form.get('course_name')
     desc = request.form.get('description')
-    status = request.form.get('status')
+    status = request.form.get('status', 'Approved')
 
-    if course_id:  # Agar ID hai toh Update karein
-        course = db.session.query(Course).filter(Course.id == course_id).first()
-        if course:
-            course.course_code = code
-            course.course_name = name
-            course.description = desc
-            course.status = status
-    else:          # Agar ID nahi hai toh Naya Course add karein
+    
+    course = None
+    if course_id:
+        course = db.session.query(Course).filter(Course.id == int(course_id)).first()
+    if not course and code:
+        course = db.session.query(Course).filter(Course.course_code == code).first()
+
+    if course:
+        
+        course.course_code = code
+        course.course_name = name
+        course.description = desc
+        course.status = status
+    else:
+        
         new_course = Course(
             course_code=code,
             course_name=name,
@@ -146,6 +167,7 @@ def save_course():
 
     db.session.commit()
     return redirect(url_for("admin_dashboard"))
+
 
 
 # Delete Course
@@ -218,30 +240,45 @@ def delete_exam():
     return redirect(url_for("admin_dashboard"))
 
 #rubrics
+
 @app.route("/rubrics")
-def rubrics_page():
-    exam_id = request.args.get('exam_id')
-    return render_template("rubrics.html", exam_id=exam_id)
+def rubrics():
+    exam_id = request.args.get('exam_id', 1)
+    rubric_list = db.session.query(Rubric).filter(Rubric.exam_id == int(exam_id)).all()
+    return render_template("rubrics.html", exam_id=exam_id, rubrics=rubric_list)
 
 
-#save rubric
 @app.route("/save_rubric", methods=['POST'])
 def save_rubric():
-    exam_id = request.form.get('exam_id')
+    exam_id = request.form.get('exam_id') or 1
     criteria = request.form.get('criteria_name')
-    max_num = request.form.get('max_number')
+    marks = request.form.get('max_marks') or request.form.get('max_number')
     desc = request.form.get('description')
 
-    new_rubric = Rubric(
-        exam_id=int(exam_id),
-        criteria_name=criteria,
-        max_marks=int(max_num),
-        description=desc
-    )
-    db.session.add(new_rubric)
-    db.session.commit()
+    if criteria:
+        new_rubric = Rubric(
+            exam_id=int(exam_id),
+            criteria=criteria,
+            max_marks=int(marks) if marks else 0,
+            description=desc
+        )
+        db.session.add(new_rubric)
+        db.session.commit()
 
-    return redirect(url_for("admin_dashboard")) 
+    return redirect(url_for("rubrics", exam_id=exam_id))
+
+@app.route("/delete_rubric")
+def delete_rubric():
+    rubric_id = request.args.get('rubric_id')
+    exam_id = request.args.get('exam_id', 1)
+
+    if rubric_id:
+        rubric = db.session.query(Rubric).filter(Rubric.id == int(rubric_id)).first()
+        if rubric:
+            db.session.delete(rubric)
+            db.session.commit()
+
+    return redirect(url_for("rubrics", exam_id=exam_id))
 
 
 @app.route("/examiners")
@@ -291,7 +328,14 @@ def student_history():
 def examiner_dashboard():
     exams = db.session.query(Examination).all()
     bookings = db.session.query(Booking).all()
-    return render_template("examiner_dashboard.html", exams=exams, bookings=bookings)
+    # Assigned slots fetch karein (jinka status 'Assigned' hai)
+    assigned_slots = db.session.query(Exam_Slot).filter(Exam_Slot.status == 'Assigned').all()
+    return render_template(
+        "examiner_dashboard.html",
+        exams=exams,
+        bookings=bookings,
+        assigned_slots=assigned_slots
+    )
 
 #examiner availablitiy
 @app.route("/examiner_availability", methods=['GET', 'POST'])
@@ -315,18 +359,19 @@ def examiner_availability():
 @app.route("/select_slot")
 def select_slot():
     slot_id = request.args.get('slot_id')
-    examiner_id = request.args.get('examiner_id')
-    exam_id = request.args.get('exam_id')
+    user_id = session.get('user_id')
+
+    # User ID se Examiner_Profile dhoondhein
+    examiner = db.session.query(Examiner_Profile).filter(Examiner_Profile.user_id == user_id).first() if user_id else None
+    examiner_prof_id = examiner.id if examiner else 1
 
     slot = db.session.query(Exam_Slot).filter(Exam_Slot.id == slot_id).first()
     if slot:
-        if examiner_id:
-            slot.examiner_id = int(examiner_id)
+        slot.examiner_id = examiner_prof_id
         slot.status = 'Assigned'
         db.session.commit()
 
-    return redirect(url_for("examiner_availability", exam_id=exam_id, examiner_id=examiner_id))
-
+    return redirect(url_for("examiner_dashboard"))
 #Examiner_Exam
 @app.route("/examiner_exam", methods=['GET', 'POST'])
 def examiner_exam():
@@ -340,7 +385,7 @@ def examiner_exam():
     return render_template("Examiner_exam.html", exams=exams)
 
 # examiner rubrics
-# 1. Examiner Rubrics page kholne ke liye (booking_id ya exam_id se)
+
 @app.route("/examiner_rubrics")
 def examiner_rubrics():
     booking_id = request.args.get('booking_id')
@@ -360,7 +405,7 @@ def examiner_rubrics():
     return render_template("Examiner_rubrics.html", booking=booking, rubrics=rubrics)
 
 
-# 2. Awarded Marks save karne ke liye
+
 @app.route("/save_evaluation", methods=['POST'])
 def save_evaluation():
     booking_id = request.form.get('booking_id')
@@ -429,27 +474,40 @@ def student_exams():
 
 @app.route("/student_profile")
 def student_profile():
-    user_id = session.get('user_id', 1)
-    user = db.session.query(User).filter(User.id == user_id).first()
-    return render_template("Profile.html", user=user)
+    user_id = session.get('user_id')
+    user = db.session.query(User_Credentials).filter(User_Credentials.id == user_id).first()
+    student = db.session.query(Student_Profile).filter(Student_Profile.user_id == user_id).first()
+    return render_template("Profile.html", user=user, student=student)
+
 
 @app.route("/update_profile", methods=['POST'])
 def update_profile():
-    student_id = request.form.get('Student_ID')
+    user_id = session.get('user_id')
     name = request.form.get('name')
-    dept = request.form.get('department')
-    phone = request.form.get('phone_no')
+    roll_no = request.form.get('roll_no')
+    department = request.form.get('department')
+    semester = request.form.get('semester')
 
-    user = db.session.query(User).filter(User.id == student_id).first()
-    if user:
+    user = db.session.query(User_Credentials).filter(User_Credentials.id == user_id).first()
+    if user and hasattr(user, 'name'):
         user.name = name
-        user.department = dept
-        user.phone_no = phone
-        db.session.commit()
 
-    return redirect(url_for("student_dashboard"))
+    student = db.session.query(Student_Profile).filter(Student_Profile.user_id == user_id).first()
+    if student:
+        student.roll_no = roll_no
+        student.department = department
+        student.semester = int(semester) if semester else None
+    else:
+        student = Student_Profile(
+            user_id=user_id,
+            roll_no=roll_no,
+            department=department,
+            semester=int(semester) if semester else None
+        )
+        db.session.add(student)
 
-
+    db.session.commit()
+    return redirect(url_for("student_profile"))
 #slot booking 
 @app.route("/student_slots", methods=['GET', 'POST'])
 def student_slots():
@@ -475,3 +533,60 @@ def student_history_page():
 
     bookings = query.all()
     return render_template("history.html", bookings=bookings)
+
+
+
+@app.route("/slots")
+def manage_slots():
+    exam_id = request.args.get('exam_id', 1)
+    slots = db.session.query(Exam_Slot).filter(Exam_Slot.exam_id == int(exam_id)).all()
+    return render_template("slots.html", exam_id=exam_id, slots=slots)
+
+
+@app.route("/save_slot", methods=['POST'])
+def save_slot():
+    exam_id = request.form.get('exam_id')
+    slot_date_str = request.form.get('slot_date')      # Format: YYYY-MM-DD
+    start_time_str = request.form.get('start_time')    # Format: HH:MM
+    end_time_str = request.form.get('end_time')        # Format: HH:MM
+    capacity = request.form.get('capacity', 10)
+
+    new_slot = Exam_Slot(
+        exam_id=int(exam_id),
+        slot_date=datetime.strptime(slot_date_str, '%Y-%m-%d').date(),
+        start_time=datetime.strptime(start_time_str, '%H:%M').time(),
+        end_time=datetime.strptime(end_time_str, '%H:%M').time(),
+        capacity=int(capacity),
+        status='available'
+    )
+    db.session.add(new_slot)
+    db.session.commit()
+    return redirect(url_for("manage_slots", exam_id=exam_id))
+
+@app.route("/edit_student", methods=['GET', 'POST'])
+def edit_student():
+    st_id = request.args.get('id') or request.form.get('id')
+    student = db.session.query(Student_Profile).filter(Student_Profile.id == st_id).first()
+
+    if request.method == 'POST' and student:
+        student.roll_no = request.form.get('roll_no')
+        student.department = request.form.get('department')
+        sem = request.form.get('semester')
+        student.semester = int(sem) if sem else None
+        db.session.commit()
+        return redirect(url_for("admin_dashboard"))
+
+    return render_template("edit_student.html", student=student)
+
+
+@app.route("/delete_student")
+def delete_student():
+    st_id = request.args.get('id')
+    student = db.session.query(Student_Profile).filter(Student_Profile.id == st_id).first()
+    if student:
+        user = db.session.query(User_Credentials).filter(User_Credentials.id == student.user_id).first()
+        db.session.delete(student)
+        if user:
+            db.session.delete(user)
+        db.session.commit()
+    return redirect(url_for("admin_dashboard"))

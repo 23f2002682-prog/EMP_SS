@@ -17,7 +17,6 @@
         <a href="/login" class="btn-link btn-danger">Logout</a>
     </div>
     <div style = "text-align:right;">
-        <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search">
         <a href="/student_profile" class="btn-link">Profile</a>
     </div>
     <div class = "dashboard-form">
@@ -35,8 +34,8 @@
                 <td>{{ s.slot_date }}</td>
                 <td>{{ s.start_time }}</td>
                 <td>{{ s.end_time }}</td>
-                <td>{{ s.max_capacity }}</td>
-                <td>{{ s.available_seats }}</td>
+                <td>{{ s.capacity }}</td>
+                <td>{{ s.capacity - (s.bookings | length) }}</td>
                 <td>{{ s.status }}</td>
                 <td>
                     <a href="/book_slot?slot_id={{ s.id }}" class="btn-link btn-done">Book</a>

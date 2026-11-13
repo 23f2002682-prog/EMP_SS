@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/main.css">
+    <title>Edit Student</title>
+</head>
+<body>
+<div class="container">
+    <div class="center"><h2> WELCOME </h2></div>
+    <div style="text-align:right;"><a href="/admin" class="btn-link">Back</a></div>
+    <div class="dashboard-form">
+        <form action="/edit_student" method="POST">
+            <h3 class="center">Admin Dashboard<br>Edit Student</h3>
+            <input type="hidden" name="id" value="{{ student.id }}">
+            <table class="center" style="margin-left:auto; margin-right:auto;">
+                <tr>
+                    <td>Student ID : </td>
+                    <td><input type="text" value="{{ student.id }}" readonly></td>
+                </tr>
+                <tr>
+                    <td>Email : </td>
+                    <td><input type="text" value="{{ student.user.email if student.user else '' }}" readonly></td>
+                </tr>
+                <tr>
+                    <td>Roll No. : </td>
+                    <td><input type="text" name="roll_no" value="{{ student.roll_no or '' }}" required></td>
+                </tr>
+                <tr>
+                    <td>Department : </td>
+                    <td><input type="text" name="department" value="{{ student.department or '' }}" required></td>
+                </tr>
+                <tr>
+                    <td>Semester : </td>
+                    <td><input type="number" name="semester" value="{{ student.semester or '' }}" required></td>
+                </tr>
+            </table>
+            <div style="text-align: center; margin-top: 12px;">
+                <input type="submit" value="Update" class="btn-link btn-done" style="border: none;">
+                <a href="/admin" class="btn-link btn-danger">Cancel</a>
+            </div>
+        </form>
+        <br><br>
+        <div class="center">Copyright Reserved to ABC,2026</div>
+    </div>
+</div>
+</body>
+</html>

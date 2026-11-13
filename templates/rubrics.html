@@ -17,9 +17,9 @@
         <div >
             <table class = 'center' name ="Rubrics" style = "margin-left :auto; margin-right:auto;">
             <caption><b> Rubrics </b></caption>
-            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "exam_id" value="{{ exam_id }}" readonly>></td></tr>
+            <tr><td>Enter Exam ID : </td><td><input type = "text" name = "exam_id" value="{{ exam_id }}" readonly></td></tr>
             <tr><td>Criteria Name : </td><td><input type = "text" name ="criteria_name"></td></tr>
-            <tr><td>Max Numbers : </td><td><input type = "number" name = "max_number"></td></tr>
+            <tr><td>Max Numbers : </td><td><input type = "number" name = "max_number" required></td></tr>
             <tr><td>Description : </td><td><input type = "text" name ="description"></td></tr>
         </table></div>
         <div style="text-align: center;">
@@ -31,9 +31,33 @@
         
         </form>
         <br><br>
+        <br>
+        <table class='center' name="Rubrics_List" border="1">
+            <caption><b> Added Rubrics (Exam ID: {{ exam_id }}) </b></caption>
+            <tr>
+                <th>Rubric ID</th>
+                <th>Criteria</th>
+                <th>Max Marks</th>
+                <th>Description</th>
+                <th>Action</th>
+            </tr>
+            {% for r in rubrics %}
+            <tr>
+                <td>{{ r.id }}</td>
+                <td>{{ r.criteria }}</td>
+                <td>{{ r.max_marks }}</td>
+                <td>{{ r.description }}</td>
+                <td>
+                    <a href="/delete_rubric?rubric_id={{ r.id }}&exam_id={{ exam_id }}" class="btn-link btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No rubrics added yet for this exam.</td></tr>
+            {% endfor %}
+        </table>
+        <br><br>
         <div class = "center">Copyright Reserved to ABC,2026</div> 
     </div>
-         
 </div>
 
 </body>
