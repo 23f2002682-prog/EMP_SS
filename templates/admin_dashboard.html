@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/static/main.css">
+    <link rel = "stylesheet" href ="/static/main.css">
     <title>Admin</title>
 </head>
 <body>
-<div class="container">
-    <div class="center"><h2>WELCOME</h2></div>
+<div class = "container">
+    <div class = "center"><h2> WELCOME </h2></div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         {% for category, msg in messages %}
           {% if category == 'success' %}
-            <div class="center" style="color: green;">{{ msg }}</div>
+            <div class = "center" style="color: green;">{{ msg }}</div>
           {% else %}
-            <div class="center" style="color: red;">{{ msg }}</div>
+            <div class = "center" style="color: red;">{{ msg }}</div>
           {% endif %}
         {% endfor %}
       {% endif %}
@@ -40,10 +40,10 @@
         </form>
     </div>
 
-    <div class="dashboard-form">
-        <h3 class="center">Admin Dashboard</h3>
+    <div class = "dashboard-form">
+        <h3 class = 'center'>Admin Dashboard</h3>
 
-        <table class="center" border="1">
+        <table class = 'center' border="1">
             <caption>Totals</caption>
             <tr>
                 <th>Courses</th><th>Examinations</th><th>Examiners</th>
@@ -59,7 +59,7 @@
             </tr>
         </table>
 
-        <table class="center" border="1">
+        <table class = 'center' border="1">
             <caption>Registered Courses</caption>
             <tr><th>ID</th><th>Course Code</th><th>Name</th><th>Description</th><th>Status</th><th>Action</th></tr>
             {% for c in courses %}
@@ -81,7 +81,7 @@
             {% endfor %}
         </table>
 
-        <table class="center" border="1">
+        <table class = 'center' border="1">
             <caption>Examinations</caption>
             <tr>
                 <th>ID</th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th>
@@ -135,7 +135,7 @@
             {% endfor %}
         </table>
 
-        <table class="center" border="1">
+        <table class = 'center' border="1">
             <caption>Examiners</caption>
             <tr><th>ID</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Status</th><th>Action</th></tr>
             {% for e in examiners %}
@@ -164,7 +164,7 @@
             {% endfor %}
         </table>
 
-        <table class="center" border="1">
+        <table class = 'center' border="1">
             <caption><b>Registered Students</b></caption>
             <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Roll No.</th><th>Department</th><th>Semester</th><th>Action</th></tr>
             {% for st in students %}
@@ -188,7 +188,7 @@
         </table>
     </div>
 
-    <div class="center">Copyright Reserved to ABC,2026</div>
+    <div class = "center">Copyright Reserved to ABC,2026</div>
 </div>
 </body>
 </html>

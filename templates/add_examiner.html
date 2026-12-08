@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Add Examiner</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Add Examiner</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('add_examiner') }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Full Name: </label></td><td><input type="text" name="name" required></td></tr>
+                <tr><td><label>Email Id: </label></td><td><input type="email" name="email" required></td></tr>
+                <tr><td><label>Password: </label></td><td><input type="password" name="password" required></td></tr>
+                <tr><td><label>Contact No.: </label></td><td><input type="text" name="contact_no" required></td></tr>
+                <tr><td><label>Department: </label></td><td><input type="text" name="department" required></td></tr>
+                <tr>
+                    <td><input type="submit" value="Add Examiner"></td>
+                    <td><a href="{{ url_for('admin_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Examiner Dashboard</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Examiner Dashboard - {{ examiner.user.name }}</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div>
+        <a href="{{ url_for('examiner_dashboard') }}" class="btn-link">Home</a>
+        <a href="{{ url_for('logout') }}" class="btn-link btn-danger">Logout</a>
+    </div>
+
+    <div class = "dashboard-form">
+        <p class = "center"><b>Pending Evaluations: {{ pending_count }}</b></p>
+
+        <table class = 'center' border="1">
+            <caption>Assigned Examinations</caption>
+            <tr><th>ID</th><th>Course</th><th>Exam Title</th><th>Slot Window</th><th>Status</th><th>Action</th></tr>
+            {% for ex in exams %}
+            <tr>
+                <td>{{ ex.id }}</td>
+                <td>{{ ex.course.course_name }}</td>
+                <td>{{ ex.title }}</td>
+                <td>{{ ex.slot_start or '-' }} to {{ ex.slot_end or '-' }}</td>
+                <td>{{ ex.status }}</td>
+                <td>
+                    {% if ex.status == 'Slot Creation' %}
+                    <a href="{{ url_for('save_slot', exam_id=ex.id) }}" class="btn-link btn-done">+ Create Slot</a>
+                    {% else %}
+                    Slot Window Closed
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No exams assigned yet.</td></tr>
+            {% endfor %}
+        </table>
+
+        <table class = 'center' border="1">
+            <caption>My Exam Slots</caption>
+            <tr><th>Slot ID</th><th>Exam</th><th>Date</th><th>Time</th><th>Seats</th><th>Status</th><th>Action</th></tr>
+            {% for s in slots %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.examination.title }}</td>
+                <td>{{ s.slot_date }}</td>
+                <td>{{ s.start_time }} - {{ s.end_time }}</td>
+                <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+                <td>{{ s.status }}</td>
+                <td>
+                    {% if s.examination.status == 'Slot Creation' %}
+                    <a href="{{ url_for('edit_slot', slot_id=s.id) }}" class="btn-link btn-done">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_slot', slot_id=s.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Delete</button>
+                    </form>
+                    {% else %}
+                    Locked
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No slots created yet.</td></tr>
+            {% endfor %}
+        </table>
+
+        <table class = 'center' border="1">
+            <caption>Student Bookings for Evaluation</caption>
+            <tr><th>Booking ID</th><th>Student</th><th>Roll No</th><th>Exam</th><th>Slot Date</th><th>Status</th><th>Action</th></tr>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.student.user.name }}</td>
+                <td>{{ b.student.roll_no or '-' }}</td>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.exam_slot.slot_date }}</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    {% if b.status != 'Cancelled' %}
+                    <a href="{{ url_for('save_evaluation', booking_id=b.id) }}" class="btn-link btn-done">
+                        {% if b.evaluation %}Re-Evaluate{% else %}Evaluate{% endif %}
+                    </a>
+                    {% else %}
+                    Cancelled
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No active bookings for your slots yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

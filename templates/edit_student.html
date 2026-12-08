@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Edit Student</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Edit Student Profile</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('edit_student', student_id=student.id) }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Name: </label></td><td><input type="text" name="name" value="{{ student.user.name }}" required></td></tr>
+                <tr><td><label>Roll No.: </label></td><td><input type="text" name="roll_no" value="{{ student.roll_no or '' }}"></td></tr>
+                <tr><td><label>Department: </label></td><td><input type="text" name="department" value="{{ student.department or '' }}"></td></tr>
+                <tr><td><label>Semester: </label></td><td><input type="number" name="semester" value="{{ student.semester or '' }}" min="1" max="12"></td></tr>
+                <tr>
+                    <td><input type="submit" value="Save Changes"></td>
+                    <td><a href="{{ url_for('admin_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

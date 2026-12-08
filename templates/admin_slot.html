@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>All Exam Slots</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>All Exam Slots</h2></div>
+    <div><a href="{{ url_for('admin_dashboard') }}" class="btn-link">Back to Dashboard</a></div>
+
+    <div class = "dashboard-form">
+        <table class = 'center' border="1">
+            <tr><th>Slot ID</th><th>Exam</th><th>Examiner</th><th>Date</th><th>Time</th><th>Capacity</th><th>Available</th><th>Status</th></tr>
+            {% for s in slots %}
+            <tr>
+                <td>{{ s.id }}</td>
+                <td>{{ s.examination.title }}</td>
+                <td>{{ s.examiner.user.name }}</td>
+                <td>{{ s.slot_date }}</td>
+                <td>{{ s.start_time }} - {{ s.end_time }}</td>
+                <td>{{ s.capacity }}</td>
+                <td>{{ s.available_seats }}</td>
+                <td>{{ s.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8">No exam slots created yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

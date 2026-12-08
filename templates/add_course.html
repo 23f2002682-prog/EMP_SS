@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Add Course</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Add New Course</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('add_course_page') }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Course Code: </label></td><td><input type="text" name="course_code" required></td></tr>
+                <tr><td><label>Course Name: </label></td><td><input type="text" name="course_name" required></td></tr>
+                <tr><td><label>Category: </label></td><td><input type="text" name="category" placeholder="Core / Elective"></td></tr>
+                <tr><td><label>Description: </label></td><td><textarea name="description" rows="3"></textarea></td></tr>
+                <tr>
+                    <td><input type="submit" value="Save Course"></td>
+                    <td><a href="{{ url_for('admin_dashboard') }}">Back</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

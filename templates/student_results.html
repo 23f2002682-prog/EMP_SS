@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>My Results</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>My Examination Results</h2></div>
+    <div><a href="{{ url_for('student_dashboard') }}" class="btn-link">Back to Dashboard</a></div>
+
+    <div class = "dashboard-form">
+        <table class = 'center' border="1">
+            <tr><th>Exam</th><th>Course</th><th>Marks Obtained</th><th>Max Marks</th><th>Remarks</th></tr>
+            {% for b in results %}
+            <tr>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.examination.course.course_name }}</td>
+                <td>{{ b.evaluation.marks_obtained }}</td>
+                <td>{{ b.examination.max_marks }}</td>
+                <td>{{ b.evaluation.remarks or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No published results available yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

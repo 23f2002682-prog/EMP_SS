@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Create Exam Slot</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Create Slot for {{ exam.title }}</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('save_slot', exam_id=exam.id) }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Slot Date: </label></td><td><input type="date" name="slot_date" required></td></tr>
+                <tr><td><label>Start Time: </label></td><td><input type="time" name="start_time" required></td></tr>
+                <tr><td><label>End Time: </label></td><td><input type="time" name="end_time" required></td></tr>
+                <tr><td><label>Seat Capacity: </label></td><td><input type="number" name="capacity" min="1" value="5" required></td></tr>
+                <tr>
+                    <td><input type="submit" value="Save Slot"></td>
+                    <td><a href="{{ url_for('examiner_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

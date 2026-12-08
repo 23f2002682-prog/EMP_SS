@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Edit Slot</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Edit Exam Slot</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('edit_slot', slot_id=slot.id) }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Slot Date: </label></td><td><input type="date" name="slot_date" value="{{ slot.slot_date }}" required></td></tr>
+                <tr><td><label>Start Time: </label></td><td><input type="time" name="start_time" value="{{ slot.start_time.strftime('%H:%M') }}" required></td></tr>
+                <tr><td><label>End Time: </label></td><td><input type="time" name="end_time" value="{{ slot.end_time.strftime('%H:%M') }}" required></td></tr>
+                <tr><td><label>Capacity: </label></td><td><input type="number" name="capacity" value="{{ slot.capacity }}" min="1" required></td></tr>
+                <tr>
+                    <td><input type="submit" value="Update Slot"></td>
+                    <td><a href="{{ url_for('examiner_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

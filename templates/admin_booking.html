@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>All Bookings</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>All Student Bookings</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div><a href="{{ url_for('admin_dashboard') }}" class="btn-link">Back to Dashboard</a></div>
+
+    <div style="text-align:right;">
+        <form action="{{ url_for('admin_all_bookings') }}" method="GET" style="display:inline;">
+            <input type="text" name="search" value="{{ search }}" placeholder="Student, Roll No, Exam or ID">
+            <input type="submit" value="Search">
+        </form>
+    </div>
+
+    <div class = "dashboard-form">
+        <table class = 'center' border="1">
+            <tr><th>Booking ID</th><th>Student</th><th>Roll No</th><th>Exam</th><th>Current Slot</th><th>Status</th><th>Reschedule</th></tr>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.student.user.name }}</td>
+                <td>{{ b.student.roll_no or '-' }}</td>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.exam_slot.slot_date }} ({{ b.exam_slot.start_time }})</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    {% if b.status == 'Booked' %}
+                    <form method="POST" action="{{ url_for('reschedule_booking', booking_id=b.id) }}" style="display:inline;">
+                        <select name="new_slot_id" required>
+                            {% for s in slots %}
+                                {% if s.exam_id == b.exam_id and s.id != b.slot_id %}
+                                <option value="{{ s.id }}">{{ s.slot_date }} ({{ s.start_time }}) - Seats: {{ s.available_seats }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-link">Move</button>
+                    </form>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No bookings found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

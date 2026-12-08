@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Student Dashboard</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Welcome, {{ student.user.name }}</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div>
+        <a href="{{ url_for('student_dashboard') }}" class="btn-link">Home</a>
+        <a href="{{ url_for('student_profile') }}" class="btn-link">My Profile</a>
+        <a href="{{ url_for('student_history_page') }}" class="btn-link">Exam History</a>
+        <a href="{{ url_for('student_results') }}" class="btn-link">Results</a>
+        <a href="{{ url_for('logout') }}" class="btn-link btn-danger">Logout</a>
+    </div>
+
+    <div style="text-align:right;">
+        <form action="{{ url_for('student_dashboard') }}" method="GET" style="display:inline;">
+            <input type="text" name="search" value="{{ search }}" placeholder="Search Exam">
+            <select name="course_id">
+                <option value="">All Courses</option>
+                {% for c in courses %}
+                <option value="{{ c.id }}" {% if course_filter == (c.id|string) %}selected{% endif %}>{{ c.course_name }}</option>
+                {% endfor %}
+            </select>
+            <input type="text" name="exam_type" value="{{ type_filter }}" placeholder="Type (Viva/Written)">
+            <input type="submit" value="Filter">
+        </form>
+    </div>
+
+    <div class = "dashboard-form">
+        <table class = 'center' border="1">
+            <caption>Available Examinations & Slots</caption>
+            <tr><th>Exam</th><th>Course</th><th>Type</th><th>Date & Time</th><th>Available Seats</th><th>Action</th></tr>
+            {% for ex in open_exams %}
+                {% for s in ex.slots %}
+                <tr>
+                    <td>{{ ex.title }}</td>
+                    <td>{{ ex.course.course_name }}</td>
+                    <td>{{ ex.exam_type or '-' }}</td>
+                    <td>{{ s.slot_date }} | {{ s.start_time }} - {{ s.end_time }}</td>
+                    <td>{{ s.available_seats }} / {{ s.capacity }}</td>
+                    <td>
+                        {% if s.status == 'Available' and s.available_seats > 0 %}
+                        <form method="POST" action="{{ url_for('book_slot', slot_id=s.id) }}" style="display:inline;">
+                            <button type="submit" class="btn-link btn-done">Book Slot</button>
+                        </form>
+                        {% else %}
+                        {{ s.status }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+            <tr><td colspan="6">No open examinations available right now.</td></tr>
+            {% endfor %}
+        </table>
+
+        <table class = 'center' border="1">
+            <caption>My Upcoming Booked Slots</caption>
+            <tr><th>Booking ID</th><th>Exam</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.exam_slot.slot_date }}</td>
+                <td>{{ b.exam_slot.start_time }} - {{ b.exam_slot.end_time }}</td>
+                <td>{{ b.status }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('cancel_slot', booking_id=b.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Cancel</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No upcoming booked slots.</td></tr>
+            {% endfor %}
+        </table>
+
+        <table class = 'center' border="1">
+            <caption>My Published Results</caption>
+            <tr><th>Exam</th><th>Course</th><th>Marks Obtained</th><th>Max Marks</th><th>Remarks</th></tr>
+            {% for b in results %}
+            <tr>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.examination.course.course_name }}</td>
+                <td>{{ b.evaluation.marks_obtained }}</td>
+                <td>{{ b.examination.max_marks }}</td>
+                <td>{{ b.evaluation.remarks or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No published results yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

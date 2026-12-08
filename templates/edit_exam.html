@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Edit Examination</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Edit Examination</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('edit_exam', exam_id=exam.id) }}" method="POST">
+            <table class = 'center'>
+                <tr>
+                    <td><label>Course: </label></td>
+                    <td>
+                        <select name="course_id" required>
+                            {% for c in courses %}
+                            <option value="{{ c.id }}" {% if c.id == exam.course_id %}selected{% endif %}>
+                                {{ c.course_code }} - {{ c.course_name }} ({{ c.status }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr><td><label>Exam Title: </label></td><td><input type="text" name="title" value="{{ exam.title }}" required></td></tr>
+                <tr><td><label>Exam Type: </label></td><td><input type="text" name="exam_type" value="{{ exam.exam_type or '' }}"></td></tr>
+                <tr><td><label>Duration (mins): </label></td><td><input type="number" name="duration" value="{{ exam.duration }}" min="1" required></td></tr>
+                <tr><td><label>Max Marks: </label></td><td><input type="number" name="max_marks" value="{{ exam.max_marks }}" min="1" required></td></tr>
+                <tr><td><label>Venue: </label></td><td><input type="text" name="venue" value="{{ exam.venue or '' }}"></td></tr>
+                <tr><td><label>Slot Creation Start: </label></td><td><input type="date" name="slot_start" value="{{ exam.slot_start or '' }}"></td></tr>
+                <tr><td><label>Slot Creation End: </label></td><td><input type="date" name="slot_end" value="{{ exam.slot_end or '' }}"></td></tr>
+                <tr><td><label>Booking Start: </label></td><td><input type="date" name="booking_start" value="{{ exam.booking_start or '' }}"></td></tr>
+                <tr><td><label>Booking End: </label></td><td><input type="date" name="booking_end" value="{{ exam.booking_end or '' }}"></td></tr>
+                <tr>
+                    <td><label>Status: </label></td>
+                    <td>
+                        <select name="status">
+                            {% for st in ['Draft', 'Slot Creation', 'Booking Open', 'Closed', 'Completed'] %}
+                            <option value="{{ st }}" {% if exam.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><input type="submit" value="Update Exam"></td>
+                    <td><a href="{{ url_for('admin_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

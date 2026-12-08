@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Edit Course</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>Edit Course</h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('edit_course', course_id=course.id) }}" method="POST">
+            <table class = 'center'>
+                <tr><td><label>Course Code: </label></td><td><input type="text" name="course_code" value="{{ course.course_code }}" required></td></tr>
+                <tr><td><label>Course Name: </label></td><td><input type="text" name="course_name" value="{{ course.course_name }}" required></td></tr>
+                <tr><td><label>Category: </label></td><td><input type="text" name="category" value="{{ course.category or '' }}"></td></tr>
+                <tr><td><label>Description: </label></td><td><textarea name="description" rows="3">{{ course.description or '' }}</textarea></td></tr>
+                <tr>
+                    <td><label>Status: </label></td>
+                    <td>
+                        <select name="status">
+                            <option value="Approved" {% if course.status == 'Approved' %}selected{% endif %}>Approved</option>
+                            <option value="Inactive" {% if course.status == 'Inactive' %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><input type="submit" value="Update Course"></td>
+                    <td><a href="{{ url_for('admin_dashboard') }}">Cancel</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

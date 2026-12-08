@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Evaluate Student</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center">
+        <h2>Evaluate Student</h2>
+        <p>
+            <b>Booking ID:</b> #{{ booking.id }} |
+            <b>Student:</b> {{ booking.student.user.name }} |
+            <b>Student ID:</b> {{ booking.student.id }} |
+            <b>Roll No:</b> {{ booking.student.roll_no or '-' }} |
+            <b>Department:</b> {{ booking.student.department or '-' }}
+        </p>
+        <p>
+            <b>Exam:</b> {{ booking.examination.title }} (Max Marks: {{ booking.examination.max_marks }})
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class = "input-form">
+        <form action="{{ url_for('save_evaluation', booking_id=booking.id) }}" method="POST">
+            <table class = 'center' border="1">
+                <tr><th>Criteria</th><th>Description</th><th>Max Marks</th><th>Weightage</th><th>Marks Awarded</th></tr>
+                {% for r in rubrics %}
+                <tr>
+                    <td>{{ r.criteria }}</td>
+                    <td>{{ r.description or '-' }}</td>
+                    <td>{{ r.max_marks }}</td>
+                    <td>{{ r.weightage }}%</td>
+                    <td>
+                        <input type="number" step="0.5" name="rubric_{{ r.id }}"
+                               min="0" max="{{ r.max_marks }}"
+                               value="{{ existing_scores.get(r.id, '') }}" required>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            <br>
+            <table class = 'center'>
+                <tr><td><label>Remarks: </label></td><td><textarea name="remarks" rows="3">{{ booking.evaluation.remarks if booking.evaluation else '' }}</textarea></td></tr>
+                <tr>
+                    <td><label>Result Status: </label></td>
+                    <td>
+                        {% set cur_status = booking.evaluation.result_status if booking.evaluation else 'Published' %}
+                        <select name="result_status">
+                            <option value="Published" {% if cur_status == 'Published' %}selected{% endif %}>Published</option>
+                            <option value="Draft" {% if cur_status == 'Draft' %}selected{% endif %}>Draft</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td><input type="submit" value="Submit Evaluation"></td>
+                    <td><a href="{{ url_for('examiner_dashboard') }}">Back</a></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel = "stylesheet" href ="/static/main.css">
+    <title>Exam History</title>
+</head>
+<body>
+<div class = "container">
+    <div class = "center"><h2>My Examination History</h2></div>
+    <div><a href="{{ url_for('student_dashboard') }}" class="btn-link">Back to Dashboard</a></div>
+
+    <div class = "dashboard-form">
+        <table class = 'center' border="1">
+            <tr><th>Booking ID</th><th>Exam</th><th>Course</th><th>Slot Date</th><th>Time</th><th>Status</th></tr>
+            {% for b in history %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>{{ b.examination.title }}</td>
+                <td>{{ b.examination.course.course_name }}</td>
+                <td>{{ b.exam_slot.slot_date }}</td>
+                <td>{{ b.exam_slot.start_time }} - {{ b.exam_slot.end_time }}</td>
+                <td>{{ b.status }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6">No booking history found.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>
