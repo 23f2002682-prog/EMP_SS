@@ -9,13 +9,26 @@
 <body>
 <div class = "container">
     <div class = "center"><h2> WELCOME </h2></div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class = "center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class = "center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
     <div class = "input-form">
         <form action="/login" method="POST">
 
-        <h3 class = 'center'>Register to new User</h3>
+        <h3 class = 'center'>Login</h3>
         <table class = 'center'>
-        <tr><td><label>Email Id: </label></td><td><input type = "email" name = "emailid"></td></tr>
-        <tr><td><label>Password: </label></td><td><input type = "password" name = "pwd"></td></tr>
+        <tr><td><label>Email Id: </label></td><td><input type = "email" name = "email" required></td></tr>
+        <tr><td><label>Password: </label></td><td><input type = "password" name = "password" required></td></tr>
         <tr><td><input type = "submit" value = "Sign In "></td><td><a href ="/register">New User?</a></td></tr>
         
         </table>
@@ -23,4 +36,4 @@
     </div>
 </div> 
 </body>
-</html> 
+</html>

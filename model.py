@@ -1,170 +1,160 @@
+from datetime import datetime
 from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
 
-# Stores login details of Admin, Examiner and Student
 class User_Credentials(db.Model):
-    __tablename__ = 'user_credentials'
+    __tablename__ = "user_credentials"
 
     id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String, unique=True, nullable=False)
-    password = db.Column(db.String, nullable=False)
-    role = db.Column(db.String, nullable=False)  # allowed only a/e/s
+    name = db.Column(db.String(120), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    password = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(10), nullable=False)  # 'a' = Admin, 'e' = Examiner, 's' = Student
 
-    # One user  one student or examiner profile
-    student_profile = db.relationship(
-        'Student_Profile', back_populates='user', uselist=False
-    )
-    examiner_profile = db.relationship(
-        'Examiner_Profile', back_populates='user', uselist=False
-    )
+    student_profile = db.relationship("Student_Profile", backref="user", uselist=False)
+    examiner_profile = db.relationship("Examiner_Profile", backref="user", uselist=False)
 
 
-# Stores student personal and academic details
 class Student_Profile(db.Model):
-    __tablename__ = 'student_profile'
+    __tablename__ = "student_profile"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user_credentials.id'), unique=True)
-    roll_no = db.Column(db.String(20), unique=True)
-    department = db.Column(db.String(100))
-    semester = db.Column(db.Integer)
+    user_id = db.Column(db.Integer, db.ForeignKey("user_credentials.id"), unique=True, nullable=False)
+    roll_no = db.Column(db.String(50), unique=True, nullable=True)
+    department = db.Column(db.String(100), nullable=True)
+    semester = db.Column(db.Integer, nullable=True)
 
-    # Connects student profile with user account
-    user = db.relationship('User_Credentials', back_populates='student_profile')
-
-    # One student can have many bookings
-    bookings = db.relationship('Booking', back_populates='student')
+    bookings = db.relationship("Booking", backref="student", lazy=True)
 
 
-# Stores examiner personal and academic details
 class Examiner_Profile(db.Model):
-    __tablename__ = 'examiner_profile'
+    __tablename__ = "examiner_profile"
 
     id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('user_credentials.id'), unique=True)
-    department = db.Column(db.String(100))
-    contact_no = db.Column(db.String(15))
-    status = db.Column(db.String(20), default='pending')
+    user_id = db.Column(db.Integer, db.ForeignKey("user_credentials.id"), unique=True, nullable=False)
+    contact_no = db.Column(db.String(20), nullable=True)
+    department = db.Column(db.String(100), nullable=True)
+    status = db.Column(db.String(20), nullable=False, default="pending")  # pending, approved, deactivated
 
-    # Connects examiner profile with user account
-    user = db.relationship('User_Credentials', back_populates='examiner_profile')
-
-    # One examiner can create many examination slots
-    exam_slots = db.relationship('Exam_Slot', back_populates='examiner')
+    slots = db.relationship("Exam_Slot", backref="examiner", lazy=True)
+    assigned_exams = db.relationship("Examiner_Exam", backref="examiner", lazy=True)
 
 
-# Stores course details
 class Course(db.Model):
-    __tablename__ = 'course'
+    __tablename__ = "course"
 
     id = db.Column(db.Integer, primary_key=True)
-    course_code = db.Column(db.String(20), unique=True)
-    course_name = db.Column(db.String(100), nullable=False)
-    description = db.Column(db.String(300))
-    status = db.Column(db.String(20), default='active')
+    course_code = db.Column(db.String(30), unique=True, nullable=False)
+    course_name = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    category = db.Column(db.String(80), nullable=True)
+    status = db.Column(db.String(20), nullable=False, default="Approved")
 
-    # One course can have many examinations
-    examinations = db.relationship('Examination', back_populates='course')
+    examinations = db.relationship("Examination", backref="course", lazy=True)
 
 
-# Stores examination details
 class Examination(db.Model):
-    __tablename__ = 'examination'
+    __tablename__ = "examination"
 
     id = db.Column(db.Integer, primary_key=True)
-    course_id = db.Column(db.Integer, db.ForeignKey('course.id'))
-    title = db.Column(db.String(100), nullable=False)
-    exam_type = db.Column(db.String(30))
-    duration = db.Column(db.Integer)
-    max_marks = db.Column(db.Integer)
-    slot_start = db.Column(db.DateTime)
-    slot_end = db.Column(db.DateTime)
-    booking_start = db.Column(db.DateTime)
-    booking_end = db.Column(db.DateTime)
-    status = db.Column(db.String(30), default='draft')
+    course_id = db.Column(db.Integer, db.ForeignKey("course.id"), nullable=False)
+    title = db.Column(db.String(150), nullable=False)
+    exam_type = db.Column(db.String(50), nullable=True)
+    duration = db.Column(db.Integer, nullable=True)
+    max_marks = db.Column(db.Integer, nullable=False, default=100)
+    venue = db.Column(db.String(120), nullable=True)
 
-    # Connects examination with its course
-    course = db.relationship('Course', back_populates='examinations')
+    # 4 lifecycle dates
+    slot_start = db.Column(db.Date, nullable=True)
+    slot_end = db.Column(db.Date, nullable=True)
+    booking_start = db.Column(db.Date, nullable=True)
+    booking_end = db.Column(db.Date, nullable=True)
 
-    # One examination can have many rubrics
-    rubrics = db.relationship('Rubric', back_populates='examination')
+    # Status: Draft, Slot Creation, Booking Open, Closed, Completed
+    status = db.Column(db.String(30), nullable=False, default="Draft")
 
-    # One examination can have many slots
-    exam_slots = db.relationship('Exam_Slot', back_populates='examination')
+    rubrics = db.relationship("Rubric", backref="examination", lazy=True)
+    slots = db.relationship("Exam_Slot", backref="examination", lazy=True)
+    assigned_examiners = db.relationship("Examiner_Exam", backref="examination", lazy=True)
 
 
-# Stores marking criteria for each examination
+class Examiner_Exam(db.Model):
+    __tablename__ = "examiner_exam"
+
+    id = db.Column(db.Integer, primary_key=True)
+    examiner_id = db.Column(db.Integer, db.ForeignKey("examiner_profile.id"), nullable=False)
+    exam_id = db.Column(db.Integer, db.ForeignKey("examination.id"), nullable=False)
+
+
 class Rubric(db.Model):
-    __tablename__ = 'rubric'
+    __tablename__ = "rubric"
 
     id = db.Column(db.Integer, primary_key=True)
-    exam_id = db.Column(db.Integer, db.ForeignKey('examination.id'))
-    criteria = db.Column(db.String(100))
-    max_marks = db.Column(db.Integer)
-    weightage = db.Column(db.Float)
-    description = db.Column(db.String(300))
-
-    # Connects rubric with its examination
-    examination = db.relationship('Examination', back_populates='rubrics')
+    exam_id = db.Column(db.Integer, db.ForeignKey("examination.id"), nullable=False)
+    criteria = db.Column(db.String(200), nullable=False)
+    description = db.Column(db.Text, nullable=True)
+    max_marks = db.Column(db.Integer, nullable=False)
+    weightage = db.Column(db.Float, nullable=False, default=100.0)
 
 
-# Stores examination slot details
 class Exam_Slot(db.Model):
-    __tablename__ = 'exam_slot'
+    __tablename__ = "exam_slot"
 
     id = db.Column(db.Integer, primary_key=True)
-    exam_id = db.Column(db.Integer, db.ForeignKey('examination.id'))
-    examiner_id = db.Column(db.Integer, db.ForeignKey('examiner_profile.id'))
-    slot_date = db.Column(db.Date)
-    start_time = db.Column(db.Time)
-    end_time = db.Column(db.Time)
-    capacity = db.Column(db.Integer)
-    status = db.Column(db.String(20), default='available')
+    exam_id = db.Column(db.Integer, db.ForeignKey("examination.id"), nullable=False)
+    examiner_id = db.Column(db.Integer, db.ForeignKey("examiner_profile.id"), nullable=False)
+    slot_date = db.Column(db.Date, nullable=False)
+    start_time = db.Column(db.Time, nullable=False)
+    end_time = db.Column(db.Time, nullable=False)
+    capacity = db.Column(db.Integer, nullable=False)
+    available_seats = db.Column(db.Integer, nullable=False)
 
-    # Connects slot with its examination
-    examination = db.relationship('Examination', back_populates='exam_slots')
+    # Status: Available, Full, Cancelled, Completed
+    status = db.Column(db.String(20), nullable=False, default="Available")
 
-    # Connects slot with its assigned examiner
-    examiner = db.relationship('Examiner_Profile', back_populates='exam_slots')
-
-    # One slot can have many bookings
-    bookings = db.relationship('Booking', back_populates='exam_slot')
+    bookings = db.relationship("Booking", foreign_keys="Booking.slot_id", backref="exam_slot", lazy=True)
 
 
-# Stores student slot bookings
 class Booking(db.Model):
-    __tablename__ = 'booking'
+    __tablename__ = "booking"
 
     id = db.Column(db.Integer, primary_key=True)
-    slot_id = db.Column(db.Integer, db.ForeignKey('exam_slot.id'))
-    student_id = db.Column(db.Integer, db.ForeignKey('student_profile.id'))
-    booking_date = db.Column(db.DateTime)
-    status = db.Column(db.String(20), default='booked')
+    student_id = db.Column(db.Integer, db.ForeignKey("student_profile.id"), nullable=False)
+    exam_id = db.Column(db.Integer, db.ForeignKey("examination.id"), nullable=False)
+    slot_id = db.Column(db.Integer, db.ForeignKey("exam_slot.id"), nullable=False)
 
-    # Connects booking with its slot
-    exam_slot = db.relationship('Exam_Slot', back_populates='bookings')
+    # Status: Booked, Cancelled, Completed
+    status = db.Column(db.String(20), nullable=False, default="Booked")
+    booked_on = db.Column(db.DateTime, default=datetime.utcnow)
+    cancelled_on = db.Column(db.DateTime, nullable=True)
+    rescheduled_from = db.Column(db.Integer, db.ForeignKey("exam_slot.id"), nullable=True)
 
-    # Connects booking with its student
-    student = db.relationship('Student_Profile', back_populates='bookings')
-
-    # One booking can have one evaluation
-    evaluation = db.relationship(
-        'Evaluation', back_populates='booking', uselist=False
-    )
+    examination = db.relationship("Examination", foreign_keys=[exam_id])
+    evaluation = db.relationship("Evaluation", backref="booking", uselist=False)
 
 
-# Stores examination marks and feedback
 class Evaluation(db.Model):
-    __tablename__ = 'evaluation'
+    __tablename__ = "evaluation"
 
     id = db.Column(db.Integer, primary_key=True)
-    booking_id = db.Column(db.Integer, db.ForeignKey('booking.id'), unique=True)
-    marks_obtained = db.Column(db.Integer)
-    feedback = db.Column(db.String(500))
-    evaluated_on = db.Column(db.DateTime)
-    result_status = db.Column(db.String(20), default='pending')
+    booking_id = db.Column(db.Integer, db.ForeignKey("booking.id"), unique=True, nullable=False)
+    examiner_id = db.Column(db.Integer, db.ForeignKey("examiner_profile.id"), nullable=False)
+    marks_obtained = db.Column(db.Float, nullable=False, default=0.0)
+    remarks = db.Column(db.Text, nullable=True)
+    result_status = db.Column(db.String(20), nullable=False, default="Draft")  # Draft, Published
+    evaluated_on = db.Column(db.DateTime, default=datetime.utcnow)
 
-    # Connects evaluation with its booking
-    booking = db.relationship('Booking', back_populates='evaluation')
+    scores = db.relationship("Evaluation_Score", backref="evaluation", lazy=True)
+
+
+class Evaluation_Score(db.Model):
+    __tablename__ = "evaluation_score"
+
+    id = db.Column(db.Integer, primary_key=True)
+    evaluation_id = db.Column(db.Integer, db.ForeignKey("evaluation.id"), nullable=False)
+    rubric_id = db.Column(db.Integer, db.ForeignKey("rubric.id"), nullable=False)
+    marks = db.Column(db.Float, nullable=False)
+
+    rubric = db.relationship("Rubric")

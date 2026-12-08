@@ -3,28 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel = "stylesheet" href ="/static/main.css">
+    <link rel="stylesheet" href="/static/main.css">
     <title>Admin</title>
 </head>
 <body>
-<div class = "container">
-    <div class = "center"><h2> WELCOME </h2></div>
-    <div>
-        <a href="/admin" class="btn-link">Home</a>
-        <a href="/courses" class="btn-link">Courses</a>
-        <a href="/examinations" class="btn-link">Examination</a>
-        <a href="/examiners" class="btn-link">Examiner</a>
-        <a href="/students" class="btn-link">Students</a>
-        <a href="/login" class="btn-link btn-danger">Logout</a>
-    </div>
-    <div style = "text-align:right;"> <input type = "text" name = "searchtxt"> | <input type = "button" value = "Search"></div>
-    <div class = "dashboard-form">
-        <form>
-        <h3 class = 'center'>Admin Dashboard</h3>
-        <table class = 'center' name ="Course" border ="1">
-            <caption> Registerd Course </caption>
+<div class="container">
+    <div class="center"><h2>WELCOME</h2></div>
 
-            <tr><th>ID </th><th>Course Code</th><th>Name</th><th>Description</th><th>Status</th><th>Action</th></tr>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          {% if category == 'success' %}
+            <div class="center" style="color: green;">{{ msg }}</div>
+          {% else %}
+            <div class="center" style="color: red;">{{ msg }}</div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn-link">Home</a>
+        <a href="{{ url_for('add_course_page') }}" class="btn-link">Add Course</a>
+        <a href="{{ url_for('save_exam') }}" class="btn-link">Add Examination</a>
+        <a href="{{ url_for('add_examiner') }}" class="btn-link">Add Examiner</a>
+        <a href="{{ url_for('add_student') }}" class="btn-link">Add Student</a>
+        <a href="{{ url_for('admin_all_slots') }}" class="btn-link">All Slots</a>
+        <a href="{{ url_for('admin_all_bookings') }}" class="btn-link">All Bookings</a>
+        <a href="{{ url_for('logout') }}" class="btn-link btn-danger">Logout</a>
+    </div>
+
+    <div style="text-align:right;">
+        <form action="{{ url_for('admin_dashboard') }}" method="GET" style="display:inline;">
+            <input type="text" name="search" value="{{ search }}" placeholder="Name, code, roll no or ID">
+            <input type="submit" value="Search">
+        </form>
+    </div>
+
+    <div class="dashboard-form">
+        <h3 class="center">Admin Dashboard</h3>
+
+        <table class="center" border="1">
+            <caption>Totals</caption>
+            <tr>
+                <th>Courses</th><th>Examinations</th><th>Examiners</th>
+                <th>Students</th><th>Slots</th><th>Bookings</th>
+            </tr>
+            <tr>
+                <td>{{ total_courses }}</td>
+                <td>{{ total_exams }}</td>
+                <td>{{ total_examiners }}</td>
+                <td>{{ total_students }}</td>
+                <td>{{ slot_count }}</td>
+                <td>{{ booking_count }}</td>
+            </tr>
+        </table>
+
+        <table class="center" border="1">
+            <caption>Registered Courses</caption>
+            <tr><th>ID</th><th>Course Code</th><th>Name</th><th>Description</th><th>Status</th><th>Action</th></tr>
             {% for c in courses %}
             <tr>
                 <td>{{ c.id }}</td>
@@ -32,18 +69,24 @@
                 <td>{{ c.course_name }}</td>
                 <td>{{ c.description }}</td>
                 <td>{{ c.status }}</td>
-                
-            <td>
-                <a href="/edit_course?course_id={{ c.id }}" class="btn-link btn-done">Edit</a><a href="/delete_course?course_id={{ c.id }}" class="btn-link btn-danger">Delete</a></td>
+                <td>
+                    <a href="{{ url_for('edit_course', course_id=c.id) }}" class="btn-link btn-done">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_course', course_id=c.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Delete</button>
+                    </form>
+                </td>
             </tr>
             {% else %}
             <tr><td colspan="6">No courses registered yet.</td></tr>
             {% endfor %}
         </table>
 
-        <table class = 'center' name ="Examination" border = "1">
-            <caption> Examination </caption>
-             <tr><th>ID </th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th><th>Max Marks</th><th>Action</th></tr>
+        <table class="center" border="1">
+            <caption>Examinations</caption>
+            <tr>
+                <th>ID</th><th>Course ID</th><th>Name</th><th>Type</th><th>Duration</th>
+                <th>Max Marks</th><th>Status</th><th>Change Status</th><th>Assign Examiner</th><th>Action</th>
+            </tr>
             {% for ex in exams %}
             <tr>
                 <td>{{ ex.id }}</td>
@@ -52,64 +95,100 @@
                 <td>{{ ex.exam_type }}</td>
                 <td>{{ ex.duration }}</td>
                 <td>{{ ex.max_marks }}</td>
+                <td>{{ ex.status }}</td>
                 <td>
-                    <a href="/edit_exam?id={{ ex.id }}" class="btn-link btn-done">Edit</a>
-                    <a href="/delete_exam?id={{ ex.id }}" class="btn-link btn-danger">Delete</a>
-                    <a href="/rubrics?exam_id={{ ex.id }}" class="btn-link">Rubrics</a>
-                    <a href="/slots?exam_id={{ ex.id }}" class="btn-link">+ Slots</a>
+                    <form method="POST" action="{{ url_for('change_exam_status', exam_id=ex.id, new_status='Slot Creation') }}" style="display:inline;">
+                        <button type="submit" class="btn-link">Open Slot Creation</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('change_exam_status', exam_id=ex.id, new_status='Booking Open') }}" style="display:inline;">
+                        <button type="submit" class="btn-link">Open Booking</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('change_exam_status', exam_id=ex.id, new_status='Closed') }}" style="display:inline;">
+                        <button type="submit" class="btn-link">Close</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('change_exam_status', exam_id=ex.id, new_status='Completed') }}" style="display:inline;">
+                        <button type="submit" class="btn-link">Completed</button>
+                    </form>
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('change_examiner', exam_id=ex.id) }}" style="display:inline;">
+                        <select name="examiner_id" required>
+                            {% for e in examiners %}
+                                {% if e.status == 'approved' %}
+                                <option value="{{ e.id }}">{{ e.user.name }}</option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn-link">Assign</button>
+                    </form>
+                </td>
+                <td>
+                    <a href="{{ url_for('edit_exam', exam_id=ex.id) }}" class="btn-link btn-done">Edit</a>
+                    <a href="{{ url_for('save_rubric', exam_id=ex.id) }}" class="btn-link">Rubrics</a>
+                    <form method="POST" action="{{ url_for('delete_exam', exam_id=ex.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Delete</button>
+                    </form>
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="7">No examinations scheduled yet.</td></tr>
+            <tr><td colspan="10">No examinations scheduled yet.</td></tr>
             {% endfor %}
         </table>
 
-         <table class = 'center' name ="Examiner" border = "1">
-            <caption> Examiner </caption>
-             <tr><th>ID </th><th>Name</th><th>Contact Details</th><th>Department</th><th>Status</th><th>Action</th></tr>
+        <table class="center" border="1">
+            <caption>Examiners</caption>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Contact</th><th>Department</th><th>Status</th><th>Action</th></tr>
             {% for e in examiners %}
             <tr>
                 <td>{{ e.id }}</td>
+                <td>{{ e.user.name }}</td>
                 <td>{{ e.user.email }}</td>
                 <td>{{ e.contact_no }}</td>
                 <td>{{ e.department }}</td>
                 <td>{{ e.status }}</td>
                 <td>
-                    <a href="/edit_examiner?id={{ e.id }}" class="btn-link">Edit</a>
-                    {% if e.status == 'approved' %}
-                    <a href="#" class="btn-link disabled">Approved</a>
-                    {% else %}
-                    <a href="/approve_examiner?id={{ e.id }}" class="btn-link btn-done">Approve</a>
+                    {% if e.status != 'approved' %}
+                    <form method="POST" action="{{ url_for('update_examiner_status', examiner_id=e.id, status='approved') }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-done">Approve</button>
+                    </form>
+                    {% endif %}
+                    {% if e.status != 'deactivated' %}
+                    <form method="POST" action="{{ url_for('update_examiner_status', examiner_id=e.id, status='deactivated') }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Deactivate</button>
+                    </form>
                     {% endif %}
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="6">No examiners registered yet.</td></tr>
+            <tr><td colspan="7">No examiners registered yet.</td></tr>
             {% endfor %}
         </table>
+
         <table class="center" border="1">
             <caption><b>Registered Students</b></caption>
+            <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Roll No.</th><th>Department</th><th>Semester</th><th>Action</th></tr>
+            {% for st in students %}
             <tr>
-            <th>Student ID</th><th>User ID</th><th>Email</th><th>Roll No.</th><th>Department</th><th>Semester</th><th>Action</th></tr>{% for st in students %}
-        <tr>
-        <td>{{ st.id }}</td>
-        <td>{{ st.user_id }}</td>
-        <td>{{ st.user.email if st.user else '' }}</td>
-        <td>{{ st.roll_no }}</td>
-        <td>{{ st.department }}</td>
-        <td>{{ st.semester }}</td>
-        
-        <td>
-            <a href="/edit_student?id={{ st.id }}" class="btn-link btn-done">Edit</a>
-            <a href="/delete_student?id={{ st.id }}" class="btn-link btn-danger">Delete</a>
-        </td>
-        </tr>
-        {% endfor %}
-     </table>
-        </form>
+                <td>{{ st.id }}</td>
+                <td>{{ st.user.name }}</td>
+                <td>{{ st.user.email }}</td>
+                <td>{{ st.roll_no }}</td>
+                <td>{{ st.department }}</td>
+                <td>{{ st.semester }}</td>
+                <td>
+                    <a href="{{ url_for('edit_student', student_id=st.id) }}" class="btn-link btn-done">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_student', student_id=st.id) }}" style="display:inline;">
+                        <button type="submit" class="btn-link btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7">No students registered yet.</td></tr>
+            {% endfor %}
+        </table>
     </div>
-    <div class = "center">Copyright Reserved to ABC,2026</div>
-        
-</div> 
+
+    <div class="center">Copyright Reserved to ABC,2026</div>
+</div>
 </body>
-</html> 
+</html>

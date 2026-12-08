@@ -67,3 +67,10 @@
     opacity: 0.6;
     cursor: not-allowed;
 }
+
+button.btn-link {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    border: none;
+}
