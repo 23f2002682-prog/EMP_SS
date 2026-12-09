@@ -19,7 +19,7 @@ existing_admin = User_Credentials.query.filter_by(role="a").first()
 if not existing_admin:
     admin = User_Credentials(
         name="Admin",
-        email="admin@gmail.com",
+        email="admin@emp.edu",
         password=generate_password_hash("admin123"),
         role="a"
     )
